@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>اختبار تهجئة تفاعلي — 40 سؤال</title>
+<style>
+  :root{
+    --bg:#f7fbff;
+    --card:#fff;
+    --accent:#2b6cb0;
+    --correct:#16a34a;
+    --wrong:#ef4444;
+    --text:#111827;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: "Tahoma", Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    direction: rtl;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:16px;
+    display:flex;
+    justify-content:center;
+  }
+  .wrap{
+    max-width:920px;
+    width:100%;
+  }
+
+  header{
+    text-align:center;
+    margin-bottom:12px;
+  }
+  h1{margin:6px 0;font-size:28px}
+  .status-row{
+    display:flex;
+    gap:8px;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .progress{
+    font-size:18px;
+  }
+  .stars{
+    display:flex;
+    gap:6px;
+    align-items:center;
+  }
+  .star{
+    width:36px;height:36px;
+    border-radius:8px;
+    background:#eee;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:20px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:0 6px 30px rgba(15,23,42,0.06);
+    margin-bottom:16px;
+  }
+  .question{
+    font-size:48px;
+    font-weight:700;
+    text-align:center;
+    margin:10px 0 18px 0;
+    letter-spacing:1px;
+  }
+  .prompt{
+    text-align:center;
+    font-size:20px;
+    margin-bottom:6px;
+  }
+
+  .answer-display{
+    min-height:84px;
+    border:2px dashed #e6eefb;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:44px;
+    font-weight:700;
+    margin-bottom:18px;
+    background:linear-gradient(180deg, rgba(235,246,255,0.6), transparent);
+  }
+
+  .letters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    justify-content:center;
+    margin-bottom:18px;
+  }
+  .letter-btn{
+    width:64px;height:64px;
+    border-radius:12px;
+    background:#fff;
+    border:2px solid #dbeafe;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    font-weight:800;
+    cursor:pointer;
+    user-select:none;
+    box-shadow:0 6px 18px rgba(2,6,23,0.04);
+  }
+  .letter-btn:active{transform:translateY(2px)}
+  .controls{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    padding:12px 18px;
+    border-radius:10px;
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-primary{background:var(--accent); color:white}
+  .btn-ghost{background:#fff; border:2px solid #cfe6ff}
+  .btn-warn{background:var(--wrong); color:white}
+  .feedback{
+    height:38px;
+    text-align:center;
+    font-weight:700;
+    font-size:18px;
+  }
+  .final{
+    text-align:center;
+  }
+  .hidden{display:none}
+  .shake{
+    animation:shake .45s;
+  }
+  @keyframes shake{
+    0%{transform:translateX(0)}
+    20%{transform:translateX(-10px)}
+    40%{transform:translateX(10px)}
+    60%{transform:translateX(-6px)}
+    80%{transform:translateX(6px)}
+    100%{transform:translateX(0)}
+  }
+
+  footer{margin-top:8px;text-align:center;color:#6b7280;font-size:13px}
+  @media (max-width:520px){
+    .question{font-size:34px}
+    .answer-display{font-size:36px; min-height:64px}
+    .letter-btn{width:56px;height:56px;font-size:24px}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>اختبار تهجئة تفاعلي — ٤٠ سؤال</h1>
+      <div class="status-row">
+        <div class="progress">السؤال: <span id="qIndex">1</span> / 40</div>
+        <div class="stars" title="نجوم الإنجاز">
+          <div id="starCount" style="font-size:16px;">⭐️: <span id="stars">0</span></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="card" id="gameCard">
+      <div class="prompt">How to write this in English ( <span id="arabicPrompt"></span> )</div>
+      <div class="question" id="questionLabel">—</div>
+
+      <div class="answer-display" id="answerDisplay"></div>
+
+      <div class="letters" id="lettersArea"></div>
+
+      <div class="controls">
+        <button class="btn btn-ghost" id="undoBtn">حذف آخر حرف</button>
+        <button class="btn btn-ghost" id="clearBtn">مسح</button>
+        <button class="btn btn-primary" id="checkBtn">تحقق</button>
+        <button class="btn" id="nextBtn" style="display:none">التالي →</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="card hidden" id="finalCard">
+      <div class="final">
+        <h2>انتهى الاختبار!</h2>
+        <p id="finalSummary"></p>
+        <p>عدد الإجابات الصحيحة: <span id="correctCount"></span> من 40</p>
+        <button class="btn btn-primary" id="restartBtn">إعادة المحاولة</button>
+      </div>
+    </div>
+
+    <footer>تصميم تفاعلي — تهجئة ممتعة ✨</footer>
+  </div>
+
+<script>
+/* ====== بيانات الأسئلة (Arabic prompt -> English answer) ====== */
+const QUESTIONS = [
+  {ar:"فم", en:"mouth"},
+  {ar:"وجد", en:"found"},
+  {ar:"وضع", en:"put"},
+  {ar:"يسمع", en:"hear"},
+  {ar:"مفقود", en:"lost"},
+  {ar:"لعب", en:"played"},
+  {ar:"مشى", en:"walked"},
+  {ar:"تحدث", en:"talked"},
+  {ar:"ذهب", en:"went"},
+  {ar:"أخذ", en:"took"},
+  {ar:"جري", en:"ran"},
+  {ar:"استيقظ", en:"wokeup"},
+  {ar:"شمعة", en:"candle"},
+  {ar:"دخان", en:"smoke"},
+  {ar:"حائط", en:"wall"},
+  {ar:"خفافيش", en:"bats"},
+  {ar:"مريض", en:"ill"},
+  {ar:"حي", en:"alive"},
+  {ar:"ميت", en:"dead"},
+  {ar:"ثاني", en:"second"},
+  {ar:"ثالث", en:"third"},
+  {ar:"الأقرب", en:"nearest"},
+  {ar:"خلف", en:"behind"},
+  {ar:"مئات", en:"hundreds"},
+  {ar:"بعض الأوقات", en:"sometimes"},
+  {ar:"بقي", en:"stayed"},
+  {ar:"في البداية", en:"atfirst"},
+  {ar:"علامه", en:"mark"},
+  {ar:"اراد", en:"wanted"},
+  {ar:"انتظر", en:"waited"},
+  {ar:"لكن", en:"but"},
+  {ar:"ثلاثة", en:"three"},
+  {ar:"هناك", en:"there"},
+  {ar:"قلم", en:"pen"},
+  {ar:"كتاب", en:"book"},
+  {ar:"مدرسة", en:"school"},
+  {ar:"سيارة", en:"car"},
+  {ar:"ماء", en:"water"},
+  {ar:"بيت", en:"house"},
+  {ar:"شمس", en:"sun"},
+  {ar:"قمر", en:"moon"}
+];
+
+/* ====== عناصر الواجهة ====== */
+const qIndexEl = document.getElementById('qIndex');
+const arabicPromptEl = document.getElementById('arabicPrompt');
+const questionLabel = document.getElementById('questionLabel');
+const lettersArea = document.getElementById('lettersArea');
+const answerDisplay = document.getElementById('answerDisplay');
+const feedbackEl = document.getElementById('feedback');
+const checkBtn = document.getElementById('checkBtn');
+const nextBtn = document.getElementById('nextBtn');
+const clearBtn = document.getElementById('clearBtn');
+const undoBtn = document.getElementById('undoBtn');
+const finalCard = document.getElementById('finalCard');
+const gameCard = document.getElementById('gameCard');
+const finalSummary = document.getElementById('finalSummary');
+const correctCountEl = document.getElementById('correctCount');
+const restartBtn = document.getElementById('restartBtn');
+const starsEl = document.getElementById('stars');
+
+let currentIndex = 0;
+let shuffledQuestions = [];
+let currentAnswer = '';
+let currentAnswerTarget = '';
+let correctCount = 0;
+let starCount = 0;
+
+/* ====== أدوات مساعدة للحروف ====== */
+const ALPHABET = "abcdefghijklmnopqrstuvwxyz".split('');
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* توليد مجموعة أزرار الحروف: تشمل حروف الكلمة + أحرف عشوائية حتى 10 */
+function makeLettersFor(word){
+  const clean = word.replace(/\s+/g,'').toLowerCase();
+  const uniq = Array.from(new Set(clean.split('')));
+  const letters = [...uniq];
+  while(letters.length < 10){
+    const pick = ALPHABET[Math.floor(Math.random()*ALPHABET.length)];
+    if(!letters.includes(pick)) letters.push(pick);
+  }
+  return shuffle(letters);
+}
+
+/* عرض سؤال */
+function showQuestion(idx){
+  feedbackEl.textContent = '';
+  answerDisplay.textContent = '';
+  currentAnswer = '';
+  checkBtn.style.display = 'inline-block';
+  nextBtn.style.display = 'none';
+  const q = shuffledQuestions[idx];
+  arabicPromptEl.textContent = q.ar;
+  questionLabel.textContent = "Write the word:";
+  qIndexEl.textContent = idx+1;
+  currentAnswerTarget = q.en.toLowerCase();
+  // generate letter buttons
+  lettersArea.innerHTML = '';
+  const letters = makeLettersFor(currentAnswerTarget);
+  letters.forEach(l=>{
+    const btn = document.createElement('button');
+    btn.className='letter-btn';
+    btn.textContent = l.toUpperCase();
+    btn.onclick = ()=> {
+      currentAnswer += l;
+      updateAnswerDisplay();
+    };
+    lettersArea.appendChild(btn);
+  });
+}
+
+/* تحديث عرض الإجابة */
+function updateAnswerDisplay(){
+  answerDisplay.textContent = currentAnswer.toUpperCase();
+  feedbackEl.textContent = '';
+}
+
+/* حذف آخر حرف */
+undoBtn.onclick = ()=>{
+  if(currentAnswer.length>0) currentAnswer = currentAnswer.slice(0, -1);
+  updateAnswerDisplay();
+};
+
+/* مسح */
+clearBtn.onclick = ()=>{
+  currentAnswer = '';
+  updateAnswerDisplay();
+};
+
+/* تحقق */
+checkBtn.onclick = ()=>{
+  const given = currentAnswer.toLowerCase().replace(/\s+/g,'');
+  const target = currentAnswerTarget.toLowerCase().replace(/\s+/g,'');
+  if(given === target){
+    // صحيح
+    correctCount++;
+    feedbackEl.style.color = 'var(--correct)';
+    feedbackEl.textContent = 'إجابة صحيحة! ✅';
+    addStar();
+    playClap();
+    checkBtn.style.display = 'none';
+    nextBtn.style.display = 'inline-block';
+  } else {
+    // خطأ
+    feedbackEl.style.color = 'var(--wrong)';
+    feedbackEl.textContent = 'خطأ — حاول مرة أخرى';
+    // اهتزاز / تشاك
+    gameCard.classList.remove('shake');
+    void gameCard.offsetWidth;
+    gameCard.classList.add('shake');
+    playWrongTone();
+  }
+};
+
+/* التالي */
+nextBtn.onclick = ()=>{
+  currentIndex++;
+  if(currentIndex >= shuffledQuestions.length){
+    finishGame();
+    return;
+  }
+  showQuestion(currentIndex);
+};
+
+/* إنهاء الاختبار */
+function finishGame(){
+  gameCard.classList.add('hidden');
+  finalCard.classList.remove('hidden');
+  finalSummary.textContent = `أكملت ${shuffledQuestions.length} أسئلة.` ;
+  correctCountEl.textContent = correctCount;
+}
+
+/* إعادة تشغيل */
+restartBtn.onclick = ()=>{
+  initGame();
+};
+
+/* نجمة */
+function addStar(){
+  starCount++;
+  starsEl.textContent = starCount;
+  if(starCount % 3 === 0){
+    // تشغيل لحن عند كل 3 نجمات
+    playMelody();
+  }
+}
+
+/* ====== أصوات بسيطة عبر WebAudio ====== */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx) audioCtx = new AudioCtx();
+}
+
+/* Clap-like white noise burst */
+function playClap(){
+  ensureAudio();
+  const ctx = audioCtx;
+  const bufferSize = ctx.sampleRate * 0.2;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++){
+    // white noise with exponential decay
+    data[i] = (Math.random()*2-1) * Math.exp(-5 * i / bufferSize);
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const band = ctx.createBiquadFilter();
+  band.type = 'highpass';
+  band.frequency.value = 1000;
+  src.connect(band);
+  band.connect(ctx.destination);
+  src.start();
+}
+
+/* خطأ صوتي قصير */
+function playWrongTone(){
+  ensureAudio();
+  const ctx = audioCtx;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = 'sawtooth';
+  o.frequency.value = 220;
+  g.gain.value = 0.0001;
+  o.connect(g); g.connect(ctx.destination);
+  o.start();
+  g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+  setTimeout(()=>o.stop(), 400);
+}
+
+/* لحن بسيط (سلسلة نغمات) */
+function playMelody(){
+  ensureAudio();
+  const ctx = audioCtx;
+  const now = ctx.currentTime;
+  const notes = [523.25, 659.25, 783.99, 523.25]; // C5, E5, G5, C5
+  notes.forEach((freq,i)=>{
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type='sine';
+    o.frequency.value = freq;
+    g.gain.value = 0.0001;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now + i*0.18);
+    g.gain.exponentialRampToValueAtTime(0.2, now + i*0.18 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now + i*0.18 + 0.16);
+    o.stop(now + i*0.18 + 0.18);
+  });
+}
+
+/* ====== التحضير والبدء ====== */
+function initGame(){
+  // reset
+  currentIndex = 0;
+  correctCount = 0;
+  starCount = 0;
+  starsEl.textContent = 0;
+  finalCard.classList.add('hidden');
+  gameCard.classList.remove('hidden');
+  // clone & shuffle questions
+  shuffledQuestions = shuffle(QUESTIONS.map(q=>({...q})));
+  // limit to 40 in case array longer/shorter
+  shuffledQuestions = shuffledQuestions.slice(0, 40);
+  showQuestion(0);
+}
+
+/* استدعاء بداية */
+initGame();
+
+/* اختصار لوحة المفاتيح: النقر على حروف من الكيبورد يضيف إذا كانت إنجليزية */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Backspace'){
+    e.preventDefault();
+    if(currentAnswer.length>0) currentAnswer=currentAnswer.slice(0,-1);
+    updateAnswerDisplay();
+  } else if(/^[a-zA-Z]$/.test(e.key)){
+    currentAnswer += e.key.toLowerCase();
+    updateAnswerDisplay();
+  } else if(e.key === 'Enter'){
+    checkBtn.click();
+  }
+});
+</script>
+</body>
+</html>
